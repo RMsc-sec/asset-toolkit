@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Asset Toolkit - 资产处理工具箱</title>
+  <link rel="stylesheet" href="fullpage.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+          <path d="M2 17l10 5 10-5"/>
+          <path d="M2 12l10 5 10-5"/>
+        </svg>
+        <span class="logo-text">Asset Toolkit</span>
+      </div>
+      <span class="version">v1.0</span>
+    </header>
+
+    <!-- Tab Navigation -->
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="tab-sorter">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/>
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+        </svg>
+        <span>资产分拣</span>
+      </button>
+      <button class="tab-btn" data-tab="tab-processor">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>
+        </svg>
+        <span>文本处理</span>
+      </button>
+      <button class="tab-btn" data-tab="tab-sets">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="17" cy="7" r="5"/><circle cx="7" cy="17" r="5"/>
+          <line x1="12" y1="10" x2="12" y2="14"/>
+        </svg>
+        <span>集合运算</span>
+      </button>
+    </nav>
+
+    <!-- Tab Content -->
+    <main class="tab-content">
+
+      <!-- ==================== Tab 1: 资产分拣 ==================== -->
+      <section class="tab-panel active" id="tab-sorter">
+        <div class="panel-header">
+          <h2>域名 / IP 资产分拣</h2>
+          <p class="panel-desc">输入混合资产，自动分类提取</p>
+        </div>
+
+        <div class="input-group">
+          <textarea id="sorter-input" placeholder="粘贴域名、IP、URL混合数据，一行一个...&#10;示例：&#10;https://www.example.com/path&#10;192.168.1.1&#10;api.dev.example.com&#10;10.0.0.0/24"></textarea>
+          <div class="input-actions">
+            <button class="btn btn-outline btn-sm" id="sorter-paste">📋 粘贴</button>
+            <button class="btn btn-outline btn-sm" id="sorter-clear">🗑 清空</button>
+            <span class="char-count" id="sorter-count">0 行</span>
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <button class="btn btn-primary" id="sorter-run">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            开始分拣
+          </button>
+        </div>
+
+        <div class="results-grid" id="sorter-results">
+          <!-- IP C段 -->
+          <div class="result-card">
+            <div class="result-card-header">
+              <h3>IP C段</h3>
+              <span class="result-badge" id="count-ipc">0</span>
+              <button class="btn-icon btn-copy" data-target="output-ipc" title="复制">📋</button>
+              <button class="btn-icon btn-download" data-target="output-ipc" data-filename="ip-c-segment.txt" title="下载">💾</button>
+            </div>
+            <textarea readonly class="result-output" id="output-ipc" rows="4"></textarea>
+          </div>
+          <!-- URL -->
+          <div class="result-card">
+            <div class="result-card-header">
+              <h3>URL地址</h3>
+              <span class="result-badge" id="count-url">0</span>
+              <button class="btn-icon btn-copy" data-target="output-url" title="复制">📋</button>
+              <button class="btn-icon btn-download" data-target="output-url" data-filename="url-address.txt" title="下载">💾</button>
+            </div>
+            <textarea readonly class="result-output" id="output-url" rows="4"></textarea>
+          </div>
+          <!-- 子域名 -->
+          <div class="result-card">
+            <div class="result-card-header">
+              <h3>子域名</h3>
+              <span class="result-badge" id="count-subdomain">0</span>
+              <button class="btn-icon btn-copy" data-target="output-subdomain" title="复制">📋</button>
+              <button class="btn-icon btn-download" data-target="output-subdomain" data-filename="subdomain.txt" title="下载">💾</button>
+            </div>
+            <textarea readonly class="result-output" id="output-subdomain" rows="4"></textarea>
+          </div>
+          <!-- 主域名 -->
+          <div class="result-card">
+            <div class="result-card-header">
+              <h3>主域名</h3>
+              <span class="result-badge" id="count-domain">0</span>
+              <button class="btn-icon btn-copy" data-target="output-domain" title="复制">📋</button>
+              <button class="btn-icon btn-download" data-target="output-domain" data-filename="domain.txt" title="下载">💾</button>
+            </div>
+            <textarea readonly class="result-output" id="output-domain" rows="4"></textarea>
+          </div>
+          <!-- IP地址 -->
+          <div class="result-card">
+            <div class="result-card-header">
+              <h3>IP地址</h3>
+              <span class="result-badge" id="count-ip">0</span>
+              <button class="btn-icon btn-copy" data-target="output-ip" title="复制">📋</button>
+              <button class="btn-icon btn-download" data-target="output-ip" data-filename="ip-address.txt" title="下载">💾</button>
+            </div>
+            <textarea readonly class="result-output" id="output-ip" rows="4"></textarea>
+          </div>
+        </div>
+
+        <div class="bulk-actions" id="sorter-bulk" style="display:none;">
+          <button class="btn btn-outline" id="sorter-copy-all">📋 复制全部结果</button>
+          <button class="btn btn-outline" id="sorter-download-all">💾 全部打包下载</button>
+        </div>
+      </section>
+
+      <!-- ==================== Tab 2: 文本处理 ==================== -->
+      <section class="tab-panel" id="tab-processor">
+        <div class="panel-header">
+          <h2>文本处理工具箱</h2>
+          <p class="panel-desc">5大分类 · 40+操作 · IP/文本/格式一站处理</p>
+        </div>
+
+        <div class="input-group">
+          <textarea id="processor-input" placeholder="粘贴需要处理的文本，一行一个..."></textarea>
+          <div class="input-actions">
+            <button class="btn btn-outline btn-sm" id="processor-paste">📋 粘贴</button>
+            <button class="btn btn-outline btn-sm" id="processor-clear">🗑 清空</button>
+            <span class="char-count" id="processor-count">0 行</span>
+          </div>
+        </div>
+
+        <!-- Category 1: IP与网络操作 -->
+        <div class="proc-category open">
+          <div class="proc-cat-header" data-cat="cat-ip">
+            <span class="cat-icon">🌐</span>
+            <span class="cat-title">IP与网络操作</span>
+            <span class="cat-subtitle">提取 · 批量运算 · 格式展开</span>
+            <span class="cat-arrow">▾</span>
+          </div>
+          <div class="proc-cat-body open" id="cat-ip">
+            <div class="proc-sub-label">提取类</div>
+            <div class="op-button-grid cols-4">
+              <button class="btn btn-op" data-op="extract-ip">提取 IP</button>
+              <button class="btn btn-op" data-op="extract-cidr">提取 C 段</button>
+              <button class="btn btn-op" data-op="extract-url">提取 URL</button>
+              <button class="btn btn-op" data-op="extract-domain">提取域名</button>
+            </div>
+            <div class="proc-sub-label">批量运算</div>
+            <div class="op-button-grid cols-3">
+              <button class="btn btn-op" data-op="batch-add-24">批量加 /24</button>
+              <button class="btn btn-op" data-op="batch-add-16">批量加 /16</button>
+              <button class="btn btn-op" data-op="expand-cidr">展开 CIDR</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Category 2: 文本清理与提取 -->
+        <div class="proc-category">
+          <div class="proc-cat-header" data-cat="cat-clean">
+            <span class="cat-icon">🧹</span>
+            <span class="cat-title">文本清理与提取</span>
+            <span class="cat-subtitle">字符过滤 · 替换 · 编解码 · 前后缀</span>
+            <span class="cat-arrow">▾</span>
+          </div>
+          <div class="proc-cat-body" id="cat-clean">
+            <div class="proc-sub-label">字符过滤</div>
+            <div class="op-button-grid cols-3">
+              <button class="btn btn-op" data-op="strip-special">去特殊字符</button>
+              <button class="btn btn-op" data-op="strip-chinese">去中文</button>
+              <button class="btn btn-op" data-op="keep-chinese">仅保留中文</button>
+            </div>
+            <div class="proc-sub-label">指定替换/去除（支持正则）</div>
+            <div class="op-button-grid cols-2">
+              <button class="btn btn-op" data-op="regex-remove">去除匹配</button>
+              <button class="btn btn-op" data-op="regex-keep">仅保留匹配</button>
+            </div>
+            <div class="proc-sub-label">编解码</div>
+            <div class="op-button-grid cols-2">
+              <button class="btn btn-op" data-op="url-decode">URL 解码</button>
+              <button class="btn btn-op" data-op="url-encode">URL 编码</button>
+            </div>
+            <div class="proc-sub-label">前后缀处理</div>
+            <div class="op-button-grid cols-3">
+              <button class="btn btn-op" data-op="add-prefix">加前缀</button>
+              <button class="btn btn-op" data-op="add-suffix">加后缀</button>
+              <button class="btn btn-op" data-op="add-both">加前后</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Category 3: 通用格式转换 -->
+        <div class="proc-category">
+          <div class="proc-cat-header" data-cat="cat-format">
+            <span class="cat-icon">📐</span>
+            <span class="cat-title">通用格式转换</span>
+            <span class="cat-subtitle">行列转换 · 行处理 · JSON</span>
+            <span class="cat-arrow">▾</span>
+          </div>
+          <div class="proc-cat-body" id="cat-format">
+            <div class="proc-sub-label">行列转换</div>
+            <div class="op-button-grid cols-2">
+              <button class="btn btn-op" data-op="lines-to-comma">行转逗号</button>
+              <button class="btn btn-op" data-op="delimiter-to-lines">分隔符换行</button>
+            </div>
+            <div class="proc-sub-label">行处理</div>
+            <div class="op-button-grid cols-4">
+              <button class="btn btn-op" data-op="remove-empty">去空行</button>
+              <button class="btn btn-op" data-op="trim">去首尾空格</button>
+              <button class="btn btn-op" data-op="merge-lines">合并为一行</button>
+              <button class="btn btn-op" data-op="add-line-num">添加行号</button>
+            </div>
+            <div class="proc-sub-label">数据格式化</div>
+            <div class="op-button-grid cols-2">
+              <button class="btn btn-op" data-op="json-minify">JSON 压缩</button>
+              <button class="btn btn-op" data-op="json-pretty">JSON 格式化</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Category 4: URL与IP专项处理 -->
+        <div class="proc-category">
+          <div class="proc-cat-header" data-cat="cat-urlip">
+            <span class="cat-icon">🔗</span>
+            <span class="cat-title">URL与IP专项处理</span>
+            <span class="cat-subtitle">头尾处理 · 协议补全 · 域名路径</span>
+            <span class="cat-arrow">▾</span>
+          </div>
+          <div class="proc-cat-body" id="cat-urlip">
+            <div class="proc-sub-label">头尾处理</div>
+            <div class="op-button-grid cols-2">
+              <button class="btn btn-op" data-op="strip-protocol">去协议头</button>
+              <button class="btn btn-op" data-op="strip-port">去端口</button>
+            </div>
+            <div class="proc-sub-label">协议补全</div>
+            <div class="op-button-grid cols-2">
+              <button class="btn btn-op" data-op="add-http">加 http://</button>
+              <button class="btn btn-op" data-op="add-https">加 https://</button>
+            </div>
+            <div class="proc-sub-label">域名与路径</div>
+            <div class="op-button-grid cols-2">
+              <button class="btn btn-op" data-op="extract-root-domain">提取根域名</button>
+              <button class="btn btn-op" data-op="split-dir">目录分解</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Category 5: 基础数据操作 -->
+        <div class="proc-category">
+          <div class="proc-cat-header" data-cat="cat-basic">
+            <span class="cat-icon">📊</span>
+            <span class="cat-title">基础数据操作</span>
+            <span class="cat-subtitle">统计 · 排序 · 调整 · 去重</span>
+            <span class="cat-arrow">▾</span>
+          </div>
+          <div class="proc-cat-body" id="cat-basic">
+            <div class="proc-sub-label">统计</div>
+            <div class="op-button-grid cols-3">
+              <button class="btn btn-op" data-op="stats">重复统计</button>
+              <button class="btn btn-op" data-op="count-lines">行数统计</button>
+              <button class="btn btn-op" data-op="count-chars">字符统计</button>
+            </div>
+            <div class="proc-sub-label">排序</div>
+            <div class="op-button-grid cols-2">
+              <button class="btn btn-op" data-op="sort-asc">排序 (A-Z)</button>
+              <button class="btn btn-op" data-op="sort-desc">倒序 (Z-A)</button>
+            </div>
+            <div class="proc-sub-label">顺序调整</div>
+            <div class="op-button-grid cols-3">
+              <button class="btn btn-op" data-op="reverse-line">逆转顺序</button>
+              <button class="btn btn-op" data-op="shuffle">随机顺序</button>
+              <button class="btn btn-op" data-op="dedup">去重</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 附加参数区 -->
+        <div class="extra-params" id="processor-params" style="display:none;">
+          <label id="param-label"></label>
+          <input type="text" id="param-value" placeholder="输入参数值...">
+          <button class="btn btn-sm btn-primary" id="param-confirm">确认</button>
+          <button class="btn btn-sm btn-outline" id="param-cancel">取消</button>
+        </div>
+
+        <!-- 统计面板 -->
+        <div class="stats-panel" id="stats-panel" style="display:none;">
+          <div class="stat-item"><span class="stat-label">总行数</span><span class="stat-value" id="stat-total">0</span></div>
+          <div class="stat-item"><span class="stat-label">去重后</span><span class="stat-value" id="stat-unique">0</span></div>
+          <div class="stat-item"><span class="stat-label">重复行</span><span class="stat-value" id="stat-dup">0</span></div>
+          <div class="stat-item"><span class="stat-label">空行</span><span class="stat-value" id="stat-empty">0</span></div>
+          <div class="stat-item"><span class="stat-label">总字符</span><span class="stat-value" id="stat-chars">0</span></div>
+        </div>
+
+        <!-- 输出 -->
+        <div class="result-card" id="processor-result-card" style="display:none;">
+          <div class="result-card-header">
+            <h3 id="processor-result-title">处理结果</h3>
+            <span class="result-badge" id="processor-result-count">0</span>
+            <button class="btn-icon btn-copy" data-target="processor-output" title="复制">📋</button>
+            <button class="btn-icon btn-download" data-target="processor-output" data-filename="result.txt" title="下载">💾</button>
+          </div>
+          <textarea readonly class="result-output" id="processor-output" rows="10"></textarea>
+        </div>
+      </section>
+
+      <!-- ==================== Tab 3: 集合运算 ==================== -->
+      <section class="tab-panel" id="tab-sets">
+        <div class="panel-header">
+          <h2>文本集合运算</h2>
+          <p class="panel-desc">两个文本集合的交集、差集、并集</p>
+        </div>
+
+        <div class="sets-container">
+          <div class="set-column">
+            <label>集合 A</label>
+            <textarea id="set-a-input" placeholder="粘贴集合A..."></textarea>
+            <div class="input-actions">
+              <button class="btn btn-outline btn-sm" id="set-a-paste">📋 粘贴</button>
+              <button class="btn btn-outline btn-sm" id="set-a-clear">🗑 清空</button>
+              <span class="char-count" id="set-a-count">0 行</span>
+            </div>
+          </div>
+
+          <div class="set-operators">
+            <button class="btn btn-op-vertical" data-setop="intersect">
+              <span class="op-symbol">A ∩ B</span>
+              <span class="op-label">交集</span>
+            </button>
+            <button class="btn btn-op-vertical" data-setop="diff-ab">
+              <span class="op-symbol">A − B</span>
+              <span class="op-label">差集</span>
+            </button>
+            <button class="btn btn-op-vertical" data-setop="diff-ba">
+              <span class="op-symbol">B − A</span>
+              <span class="op-label">差集</span>
+            </button>
+            <button class="btn btn-op-vertical" data-setop="union">
+              <span class="op-symbol">A ∪ B</span>
+              <span class="op-label">并集</span>
+            </button>
+            <button class="btn btn-op-vertical" data-setop="symdiff">
+              <span class="op-symbol">A △ B</span>
+              <span class="op-label">对称差</span>
+            </button>
+          </div>
+
+          <div class="set-column">
+            <label>集合 B</label>
+            <textarea id="set-b-input" placeholder="粘贴集合B..."></textarea>
+            <div class="input-actions">
+              <button class="btn btn-outline btn-sm" id="set-b-paste">📋 粘贴</button>
+              <button class="btn btn-outline btn-sm" id="set-b-clear">🗑 清空</button>
+              <span class="char-count" id="set-b-count">0 行</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 集合统计 -->
+        <div class="sets-stats" id="sets-stats" style="display:none;">
+          <div class="stat-item"><span class="stat-label">|A|</span><span class="stat-value" id="sstat-a">0</span></div>
+          <div class="stat-item"><span class="stat-label">|B|</span><span class="stat-value" id="sstat-b">0</span></div>
+          <div class="stat-item"><span class="stat-label">|A ∩ B|</span><span class="stat-value" id="sstat-inter">0</span></div>
+          <div class="stat-item"><span class="stat-label">|A − B|</span><span class="stat-value" id="sstat-diffab">0</span></div>
+          <div class="stat-item"><span class="stat-label">|B − A|</span><span class="stat-value" id="sstat-diffba">0</span></div>
+          <div class="stat-item"><span class="stat-label">|A ∪ B|</span><span class="stat-value" id="sstat-union">0</span></div>
+        </div>
+
+        <!-- 集合输出 -->
+        <div class="result-card" id="set-result-card" style="display:none;">
+          <div class="result-card-header">
+            <h3 id="set-result-title">运算结果</h3>
+            <span class="result-badge" id="set-result-count">0</span>
+            <button class="btn-icon btn-copy" data-target="set-output" title="复制">📋</button>
+            <button class="btn-icon btn-download" data-target="set-output" data-filename="set-result.txt" title="下载">💾</button>
+          </div>
+          <textarea readonly class="result-output" id="set-output" rows="10"></textarea>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="fullpage-note">
+      Asset Toolkit v1.0 · 安全从业者效率工具
+    </footer>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script src="utils/common.js"></script>
+  <script src="modules/asset-sorter.js"></script>
+  <script src="modules/text-processor.js"></script>
+  <script src="modules/set-operations.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

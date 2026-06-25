@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Asset Toolkit - 资产处理工具箱",
+  "version": "1.0.0",
+  "description": "域名IP资产分拣、文本去重处理、集合运算——安全从业者效率工具",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Asset Toolkit - 在独立标签页打开"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "clipboardRead",
+    "clipboardWrite"
+  ],
+  "host_permissions": [],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}
